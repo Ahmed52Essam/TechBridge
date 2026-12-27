@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { useNavigate } from "react-router-dom";
+import { apiUrl } from "../lib/api";
 
 type LoginProps ={
     onLogin: () => Promise<void>;
@@ -21,9 +22,10 @@ export default function Login({ onLogin }: LoginProps) {
         };
 
         try{
-            const response = await fetch('/api/login',{
+            const response = await fetch(apiUrl('/login'),{
                 method  : 'POST',
                 headers : { 'Content-Type' : 'application/json'},
+                credentials : 'include',
                 body    : JSON.stringify(data),
             });
             const result: {message?: string; detail?: string} = await response.json();

@@ -57,7 +57,7 @@ def login(data:LoginRequest,
         key="techbridge_session",
         value=session_id,
         httponly=True,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         max_age=7 * 24 * 60 * 60,
         secure=settings.cookie_secure
     )
@@ -79,7 +79,7 @@ def logout(
     response.delete_cookie(
         key="techbridge_session",
         httponly=True,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         secure=settings.cookie_secure,
         )
 

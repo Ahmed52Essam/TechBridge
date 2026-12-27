@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { useNavigate } from "react-router-dom";
+import { apiUrl } from "../lib/api";
 
 export default function Signup(){
     const [status, setStatus] = useState('');
@@ -18,9 +19,10 @@ export default function Signup(){
         };
 
         try{
-            const response = await fetch('/api/signup',{
+            const response = await fetch(apiUrl('/signup'),{
                 method  : 'POST',
                 headers : { 'Content-Type' : 'application/json'},
+                credentials : 'include',
                 body    : JSON.stringify(data),
             });
             const result: {message?: string; detail?: string} = await response.json();

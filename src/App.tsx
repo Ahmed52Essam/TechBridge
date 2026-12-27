@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Navbar } from './components/sections/Navbar';
 import { Footer } from './components/sections/Footer';
 import { WhatsAppButton } from './components/ui/WhatsAppButton';
+import { apiUrl } from './lib/api';
 import Home from './pages/Home';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
@@ -19,7 +20,7 @@ const [user, setUser] = useState<User | null>(null);
 
   async function loadUser() {
     try{
-      const response = await fetch('/api/me');
+      const response = await fetch(apiUrl('/me'), { credentials: 'include' });
       if (!response.ok){
         setUser(null);
         return;
@@ -31,7 +32,10 @@ const [user, setUser] = useState<User | null>(null);
     }
   }
   async function handleLogout() {
-    const response = await fetch('/api/logout',{method  : 'POST'});
+    const response = await fetch(apiUrl('/logout'), {
+      method: 'POST',
+      credentials: 'include',
+    });
     if(response.ok){
       setUser(null);
     }
