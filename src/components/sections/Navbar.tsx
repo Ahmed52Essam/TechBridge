@@ -7,7 +7,12 @@ import { scrollToId } from '../../lib/utils';
 import { SITE_SECTIONS, getNavbarLinks, getSectionHref } from '../../lib/navigation';
 import Logo from '/TechBridgelogo.png';
 
-export const Navbar = () => {
+type NavbarProps ={
+    user : {name: string} | null;
+    onLogout: () => Promise<void>;
+};
+
+export const Navbar = ({ user , onLogout }: NavbarProps) => {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
@@ -50,6 +55,17 @@ export const Navbar = () => {
                             ))}
                         </div>
                         <div className="flex items-center gap-3">
+                            {user ? (
+                            <div className="hidden lg:flex items-center gap-3">
+                                <span className="text-sm text-slate-700">{user.name}</span>
+                                <Button onClick={onLogout}>Log out</Button>
+                            </div>
+                            ) : (
+                            <div className="hidden lg:flex items-center gap-3">
+                                <Link to="/login" className="text-sm text-slate-600 hover:text-primary">Log in</Link>
+                                <Link to="/signup" className="text-sm text-slate-600 hover:text-primary">Sign up</Link>
+                            </div>
+                            )}                            
                             <button onClick={() => i18n.changeLanguage(isArabic ? 'en' : 'ar')} lang={isArabic ? 'en' : 'ar'}
                                 className="text-sm text-dark hover:text-primary min-h-11 px-1">
                                 {isArabic ? 'English' : 'العربية'}
@@ -70,6 +86,28 @@ export const Navbar = () => {
                                         onClick={(event) => { event.preventDefault(); handleNavClick(link.id); }}
                                         className="py-3 text-slate-700 hover:text-primary">{t(link.labelKey)}</a>
                                 ))}
+                                {user ? (
+                                <div className="flex flex-col gap-2 py-3 border-t border-slate-100 mt-1">
+                                    <span className="text-sm text-slate-700">{user.name}</span>
+                                    <Button
+                                    onClick={() => {
+                                        setIsMenuOpen(false);
+                                        onLogout();
+                                    }}
+                                    >
+                                    Log out
+                                    </Button>
+                                </div>
+                                ) : (
+                                <div className="flex flex-col gap-1 border-t border-slate-100 mt-1 pt-1">
+                                    <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-3 text-slate-700 hover:text-primary">
+                                    Log in
+                                    </Link>
+                                    <Link to="/signup" onClick={() => setIsMenuOpen(false)} className="py-3 text-slate-700 hover:text-primary">
+                                    Sign up
+                                    </Link>
+                                </div>
+                                )}                                
                                 <Button className="mt-2" onClick={() => handleNavClick(SITE_SECTIONS.CONTACT.id)}>{t('nav.getStarted')}</Button>
                             </div>
                         </div>

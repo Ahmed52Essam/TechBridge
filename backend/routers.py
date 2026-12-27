@@ -9,6 +9,7 @@ from schemas import SignupRequest , LoginRequest
 from security import hash_password ,verify_password
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
+from config import settings
 
 router = APIRouter()
 
@@ -58,6 +59,7 @@ def login(data:LoginRequest,
         httponly=True,
         samesite="lax",
         max_age=7 * 24 * 60 * 60,
+        secure=settings.cookie_secure
     )
     return {"message": f"Welcome back, {user.name}!"}
 
@@ -74,7 +76,12 @@ def logout(
             session.delete(login_session)
             session.commit()
 
-    response.delete_cookie("techbridge_session")
+    response.delete_cookie(
+        key="techbridge_session",
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+        )
 
     return {"message": "Logged out"}
 
@@ -86,8 +93,13 @@ def get_current_user(
     if session_id is None:
         raise HTTPException(status_code=401, detail="Please log in")
 
-    login_session = session.get(LoginSession,session_id)
-    if login_session is None or login_session.expires_at <= datetime.now(timezone.utc).replace(tzinfo=None):
+    login_session = session.get(LoginSession, session_id)
+    if login_session is None:
+        raise HTTPException(status_code=401, detail="Please log in")
+
+    if login_session.expires_at <= datetime.now(timezone.utc).replace(tzinfo=None):
+        session.delete(login_session)
+        session.commit()
         raise HTTPException(status_code=401, detail="Please log in")
 
     user = session.get(User,login_session.user_id)
@@ -102,6 +114,3 @@ def read_me(user: Annotated[User, Depends(get_current_user)]):
             "name":user.name,
             "email":user.email
     }
-
-
-    
