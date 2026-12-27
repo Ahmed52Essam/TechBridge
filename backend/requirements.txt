@@ -2,3 +2,4 @@ fastapi[standard]
 SQLAlchemy
 pwdlib[argon2]
 pydantic-settings
+psycopg[binary]
