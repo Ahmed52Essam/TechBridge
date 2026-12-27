@@ -1,0 +1,15 @@
+# Exclude local environment files, databases, caches, and venv from FastAPI Cloud uploads
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.fastapicloud/
