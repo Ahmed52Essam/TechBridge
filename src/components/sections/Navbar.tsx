@@ -38,53 +38,53 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
         <>
             <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-4 focus:z-[60] focus:bg-white focus:p-3">{t('nav.skip')}</a>
             <header className="sticky top-0 z-50 bg-white border-b border-slate-200" dir={isArabic ? 'rtl' : 'ltr'}>
-                <nav aria-label={t('nav.label')} className="relative mx-auto max-w-6xl px-4 md:px-6 py-4"
+                <nav aria-label={t('nav.label')} className="relative mx-auto max-w-7xl px-4 md:px-6 py-4"
                     onKeyDown={(event) => {
                         if (event.key === 'Escape' && isMenuOpen) { setIsMenuOpen(false); toggleRef.current?.focus(); }
                     }}>
                     <div className="flex items-center justify-between gap-3">
                         <Link to="/" onClick={() => { setIsMenuOpen(false); if (location.pathname === '/') window.scrollTo({ top: 0, behavior: 'instant' }); }}
-                            className="flex items-center gap-2 shrink-0" dir="ltr">
+                            className="flex items-center gap-2 shrink-0 whitespace-nowrap" dir="ltr">
                             <img src={Logo} alt="" className="h-7 w-7 object-contain" />
                             <span className="text-xl sm:text-2xl font-bold tracking-tight">TechBridge</span>
                         </Link>
-                        <div className="hidden lg:flex items-center gap-6">
+                        <div className="hidden lg:flex items-center gap-4 xl:gap-6">
                             {getNavbarLinks().map((link) => (
                                 <a key={link.id} href={location.pathname === '/' ? getSectionHref(link) : '/' + getSectionHref(link)}
                                     onClick={(event) => { event.preventDefault(); handleNavClick(link.id); }}
-                                    className="text-sm text-slate-600 hover:text-primary hover:underline underline-offset-4">{t(link.labelKey)}</a>
+                                    className="text-sm text-slate-600 hover:text-primary hover:underline underline-offset-4 whitespace-nowrap">{t(link.labelKey)}</a>
                             ))}
-                            <Link to="/store" className="text-sm font-semibold text-primary hover:underline underline-offset-4">Store</Link>
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 xl:gap-3 shrink-0">
+                            <Link to="/store" className="hidden lg:inline-flex text-sm font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">Store</Link>
                             <Link
                                 to="/cart"
                                 aria-label={`Cart (${cartCount} items)`}
-                                className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-dark hover:bg-slate-100 hover:text-primary"
+                                className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-dark hover:bg-slate-100 hover:text-primary whitespace-nowrap shrink-0"
                             >
                                 <ShoppingCart size={18} />
                                 <span>{cartCount}</span>
                             </Link>
                             {user ? (
-                            <div className="hidden lg:flex items-center gap-3">
-                                <Link to="/my-requests" className="text-sm text-slate-600 hover:text-primary">My Requests</Link>
+                            <div className="hidden lg:flex items-center gap-2 xl:gap-3">
+                                <Link to="/my-requests" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">My Requests</Link>
                                 {user.is_admin && (
-                                    <Link to="/admin/requests" className="text-sm font-semibold text-primary hover:underline underline-offset-4">Admin</Link>
+                                    <Link to="/admin/requests" className="text-sm font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">Admin</Link>
                                 )}
-                                <span className="text-sm text-slate-700">{user.name}</span>
-                                <Button size="sm" onClick={onLogout}>Log out</Button>
+                                <span className="text-sm text-slate-700 whitespace-nowrap">{user.name}</span>
+                                <Button size="sm" onClick={onLogout} className="whitespace-nowrap shrink-0">Log out</Button>
                             </div>
                             ) : (
-                            <div className="hidden lg:flex items-center gap-3">
-                                <Link to="/login" className="text-sm text-slate-600 hover:text-primary">Log in</Link>
-                                <Link to="/signup" className="text-sm text-slate-600 hover:text-primary">Sign up</Link>
+                            <div className="hidden lg:flex items-center gap-2 xl:gap-3">
+                                <Link to="/login" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">Log in</Link>
+                                <Link to="/signup" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">Sign up</Link>
                             </div>
                             )}                            
                             <button onClick={() => i18n.changeLanguage(isArabic ? 'en' : 'ar')} lang={isArabic ? 'en' : 'ar'}
-                                className="text-sm text-dark hover:text-primary min-h-11 px-1">
+                                className="text-sm text-dark hover:text-primary min-h-11 px-1 whitespace-nowrap shrink-0">
                                 {isArabic ? 'English' : 'العربية'}
                             </button>
-                            <Button onClick={() => handleNavClick(SITE_SECTIONS.CONTACT.id)} className="hidden lg:inline-flex">{t('nav.getStarted')}</Button>
+                            <Button onClick={() => handleNavClick(SITE_SECTIONS.CONTACT.id)} className="hidden lg:inline-flex whitespace-nowrap shrink-0">{t('nav.getStarted')}</Button>
                             <button ref={toggleRef} onClick={() => setIsMenuOpen(!isMenuOpen)}
                                 aria-label={t(isMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')} aria-expanded={isMenuOpen} aria-controls="mobile-navigation"
                                 className="lg:hidden flex h-11 w-11 items-center justify-center text-dark hover:bg-slate-100 rounded-md">
