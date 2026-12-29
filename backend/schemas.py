@@ -1,5 +1,5 @@
 from datetime import datetime
-
+from typing import Literal
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -58,3 +58,19 @@ class QuoteRequestResponse(BaseModel):
     created_at: datetime
     items: list[QuoteRequestItemResponse]
     message: str | None = None
+
+RequestStatus = Literal[
+    "pending",
+    "contacted",
+    "confirmed",
+    "completed",
+    "cancelled",
+]
+
+class QuoteRequestStatusUpdate(BaseModel):
+    status: RequestStatus
+
+class AdminQuoteRequestResponse(QuoteRequestResponse):
+    user_id : int   
+    user_name : str
+    user_email : str

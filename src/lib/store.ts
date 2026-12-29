@@ -54,6 +54,12 @@ export type QuoteRequestResponse = {
   message?: string | null;
 };
 
+export type AdminQuoteRequestResponse = QuoteRequestResponse & {
+  user_id: number;
+  user_name: string;
+  user_email: string;
+};
+
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   pc_bundle: 'PC Bundle',
   laptop_workstation: 'Laptop Workstation',
@@ -65,6 +71,14 @@ export const USE_CASE_LABELS: Record<UseCase, string> = {
   graphic_design: 'Graphic Design',
   video_editing: 'Video Editing',
 };
+
+export const REQUEST_STATUS_OPTIONS: RequestStatus[] = [
+  'pending',
+  'contacted',
+  'confirmed',
+  'completed',
+  'cancelled',
+];
 
 export const REQUEST_STATUS_META: Record<RequestStatus, RequestStatusMeta> = {
   pending: {

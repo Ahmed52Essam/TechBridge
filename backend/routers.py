@@ -12,6 +12,8 @@ from schemas import (
     QuoteRequestCreate ,
     QuoteRequestItemResponse ,
     QuoteRequestResponse ,
+    AdminQuoteRequestResponse,
+    QuoteRequestStatusUpdate
 )
 from security import hash_password ,verify_password
 from sqlalchemy.exc import IntegrityError
@@ -115,11 +117,18 @@ def get_current_user(
 
     return user
 
+def require_admin(user: Annotated[User, Depends(get_current_user)]) -> User :
+    if user.email.lower() not in settings.admin_email_set:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user         
+
 @router.get("/me")
 def read_me(user: Annotated[User, Depends(get_current_user)]):
-    return {"id":user.id,
-            "name":user.name,
-            "email":user.email
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "is_admin": user.email.lower() in settings.admin_email_set,
     }
 
 
@@ -315,3 +324,109 @@ def list_my_quote_requests(
         _build_request_response(req, items_by_request_id.get(req.id, []), products_by_id)
         for req in requests
     ]
+
+@router.get("/admin/requests", response_model=list[AdminQuoteRequestResponse])
+def list_all_quote_requests(
+        admin : Annotated[User, Depends(require_admin)],
+        session : Annotated[Session , Depends(get_session)],
+        status : str | None = None,
+):
+    stmt = select(QuoteRequest).order_by(QuoteRequest.id.desc())
+    if status is not None:
+        normalized_status = status.strip().lower()
+        if normalized_status:
+            stmt=stmt.where(QuoteRequest.status == normalized_status)
+
+    requests = session.scalars(stmt).all()
+    if not requests:
+        return []
+
+    # Fetch all items in one query and group them by request_ids
+    request_ids = [req.id for req in requests]
+    items = session.scalars(
+        select(QuoteRequestItem)
+        .where(QuoteRequestItem.request_id.in_(request_ids))
+        .order_by(QuoteRequestItem.id)
+    ).all()
+
+    items_by_request_id: dict[int, list[QuoteRequestItem]] = {}
+    product_ids: set[int] = set()
+    for item in items:
+        items_by_request_id.setdefault(item.request_id, []).append(item)
+        product_ids.add(item.product_id)
+
+    # Fetch all needed products and users into lookup dicts
+    products = session.scalars(
+    select(Product).where(Product.id.in_(product_ids))
+    ).all()
+    products_by_id = {product.id: product for product in products}
+
+    user_ids = {req.user_id for req in requests}
+    users = session.scalars(
+        select(User).where(User.id.in_(user_ids))
+    ).all()
+    users_by_id = {owner.id: owner for owner in users}
+
+    # Combine everything into AdminQuoteRequestResponse objects
+    results: list[AdminQuoteRequestResponse] = []    
+    for req in requests:
+        base = _build_request_response(
+            req,
+            items_by_request_id.get(req.id, []),
+            products_by_id,
+        )
+        owner = users_by_id[req.user_id]
+        results.append(
+            AdminQuoteRequestResponse(
+                **base.model_dump(),
+                user_id=owner.id,
+                user_name=owner.name,
+                user_email=owner.email,
+            )
+        )
+    return results
+
+@router.patch("/admin/requests/{request_id}/status", response_model=AdminQuoteRequestResponse)
+def update_quote_request_status(
+        request_id : int,
+        data: QuoteRequestStatusUpdate,
+        admin: Annotated[User, Depends(require_admin)],
+        session: Annotated[Session, Depends(get_session)],
+):
+    quote_request = session.get(QuoteRequest,request_id)
+    if quote_request is None:
+        raise HTTPException(status_code=404, detail="Quote request not found")
+
+    # Update the status and save to the DB
+    quote_request.status = data.status
+    session.commit()
+    session.refresh(quote_request)
+
+    # Load items, products, and the request owner
+    items = session.scalars(
+        select(QuoteRequestItem)
+        .where(QuoteRequestItem.request_id == quote_request.id)
+        .order_by(QuoteRequestItem.id)
+    ).all()
+    product_ids = {item.product_id for item in items}
+    products = (
+        session.scalars(select(Product).where(Product.id.in_(product_ids))).all()
+        if product_ids
+        else []
+    )
+    products_by_id = {product.id: product for product in products}
+    owner = session.get(User, quote_request.user_id)
+
+    # Build and return the updated response
+    base = _build_request_response(
+        quote_request,
+        items,
+        products_by_id,
+        message=f"Status updated to {quote_request.status}",
+    )
+    return AdminQuoteRequestResponse(
+        **base.model_dump(),
+        user_id=owner.id,
+        user_name=owner.name,
+        user_email=owner.email,
+    )

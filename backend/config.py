@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     cookie_secure : bool = False
     cookie_samesite : Literal["lax", "strict", "none"] = "lax"
     cors_origins : str = ""
+    admin_emails : str = ""
 
     @property
     def allowed_origins(self) -> list[str]:
@@ -18,6 +19,14 @@ class Settings(BaseSettings):
             for origin in self.cors_origins.split(",")
             if origin.strip()
         ]
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {
+            email.strip().lower()
+            for email in self.admin_emails.split(",")
+            if email.strip()
+        }
 
     model_config = SettingsConfigDict(
         env_file= backend_dir / ".env",
