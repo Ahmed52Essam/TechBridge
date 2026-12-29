@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useContent } from '../../lib/content';
 import { scrollToId } from '../../lib/utils';
 import { SITE_SECTIONS } from '../../lib/navigation';
@@ -30,10 +31,18 @@ export const Catalog = () => {
                 })}
             </div>
             <p className="mt-8 text-sm text-slate-600">{t('catalog.note')}</p>
-            <p className="mt-4 text-sm text-slate-600">
-                {catalog.differentConfig}{' '}
-                <button onClick={() => scrollToId(SITE_SECTIONS.CONTACT.id)} className="text-primary underline underline-offset-4">{catalog.talkToTeam}</button>
-            </p>
+            <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-200 pt-6">
+                <p className="text-sm text-slate-600">
+                    {catalog.differentConfig}{' '}
+                    <button onClick={() => scrollToId(SITE_SECTIONS.CONTACT.id)} className="text-primary underline underline-offset-4">{catalog.talkToTeam}</button>
+                </p>
+                <Link
+                    to="/store"
+                    className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white hover:bg-dark transition-colors shrink-0 self-start sm:self-auto"
+                >
+                    Browse store
+                </Link>
+            </div>
         </>
     );
 };

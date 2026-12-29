@@ -1,16 +1,19 @@
 import { useState, type FormEvent } from "react";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../lib/api";
+import { getSafeNextPath } from "../lib/store";
 
 type LoginProps ={
-    onLogin: () => Promise<void>;
+    onLogin: () => Promise<boolean>;
 };
 
 export default function Login({ onLogin }: LoginProps) {
     const [status, setStatus] = useState('');
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const nextPath = getSafeNextPath(searchParams.get('next'));
 
     async function handleSubmit(event:FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -30,9 +33,13 @@ export default function Login({ onLogin }: LoginProps) {
             });
             const result: {message?: string; detail?: string} = await response.json();
             if (response.ok) {
-            setStatus(result.message ?? 'Logged in');
-            await onLogin();
-            navigate('/');
+            const loaded = await onLogin();
+            if (loaded) {
+                setStatus(result.message ?? 'Logged in');
+                navigate(nextPath);
+            } else {
+                setStatus('Login succeeded, but your browser blocked the session cookie. Please check cookie settings and try again.');
+            }
             } else {
             setStatus(result.detail ?? 'Login failed');
             }

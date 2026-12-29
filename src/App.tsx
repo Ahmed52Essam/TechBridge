@@ -4,11 +4,23 @@ import { Navbar } from './components/sections/Navbar';
 import { Footer } from './components/sections/Footer';
 import { WhatsAppButton } from './components/ui/WhatsAppButton';
 import { apiUrl } from './lib/api';
+import {
+  addToCart,
+  getCartCount,
+  loadCart,
+  removeFromCart,
+  saveCart,
+  updateCartQuantity,
+  type CartItem,
+} from './lib/store';
 import Home from './pages/Home';
 import Terms from './pages/Terms';
 import Privacy from './pages/Privacy';
 import Signup from './pages/Signup';
 import Login from './pages/Login';
+import Store from './pages/Store';
+import Cart from './pages/Cart';
+import MyRequests from './pages/MyRequests';
 
 type User = {
   id    : number;
@@ -16,19 +28,22 @@ type User = {
   email : string;
 }
 function App() {
-const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [cart, setCart] = useState<CartItem[]>(() => loadCart());
 
-  async function loadUser() {
+  async function loadUser(): Promise<boolean> {
     try{
       const response = await fetch(apiUrl('/me'), { credentials: 'include' });
       if (!response.ok){
         setUser(null);
-        return;
+        return false;
       }
       const data : User = await response.json();
       setUser(data);
+      return true;
     }catch{
       setUser(null);
+      return false;
     }
   }
   async function handleLogout() {
@@ -40,18 +55,51 @@ const [user, setUser] = useState<User | null>(null);
       setUser(null);
     }
   }
+  function handleAddToCart(productId: number, quantity: number) {
+    setCart((prev) => addToCart(prev, productId, quantity));
+  }
+  function handleUpdateCartQuantity(productId: number, quantity: number) {
+    setCart((prev) => updateCartQuantity(prev, productId, quantity));
+  }
+  function handleRemoveCartItem(productId: number) {
+    setCart((prev) => removeFromCart(prev, productId));
+  }
+  function handleClearCart() {
+    setCart([]);
+  }
+
   useEffect(() => {
     loadUser();
-  }, []); 
+  }, []);
+
+  useEffect(() => {
+    saveCart(cart);
+  }, [cart]);
+
+  const cartCount = getCartCount(cart);
 
   return (
     <Router>
       <div className="min-h-screen bg-background font-sans text-dark antialiased selection:bg-secondary/20 selection:text-secondary">
-        <Navbar user={user} onLogout={handleLogout}  />
+        <Navbar user={user} onLogout={handleLogout} cartCount={cartCount} />
 
         <main id="main-content" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/store" element={<Store cartCount={cartCount} onAddToCart={handleAddToCart} />} />
+            <Route
+              path="/cart"
+              element={
+                <Cart
+                  user={user}
+                  cart={cart}
+                  onUpdateQuantity={handleUpdateCartQuantity}
+                  onRemoveItem={handleRemoveCartItem}
+                  onClearCart={handleClearCart}
+                />
+              }
+            />
+            <Route path="/my-requests" element={<MyRequests user={user} />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/signup" element={<Signup />} />

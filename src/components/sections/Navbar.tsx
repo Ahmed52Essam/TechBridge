@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, ShoppingCart, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../ui/Button';
 import { scrollToId } from '../../lib/utils';
@@ -10,9 +10,10 @@ import Logo from '/TechBridgelogo.png';
 type NavbarProps ={
     user : {name: string} | null;
     onLogout: () => Promise<void>;
+    cartCount: number;
 };
 
-export const Navbar = ({ user , onLogout }: NavbarProps) => {
+export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const navigate = useNavigate();
@@ -47,18 +48,28 @@ export const Navbar = ({ user , onLogout }: NavbarProps) => {
                             <img src={Logo} alt="" className="h-7 w-7 object-contain" />
                             <span className="text-xl sm:text-2xl font-bold tracking-tight">TechBridge</span>
                         </Link>
-                        <div className="hidden lg:flex items-center gap-7">
+                        <div className="hidden lg:flex items-center gap-6">
                             {getNavbarLinks().map((link) => (
                                 <a key={link.id} href={location.pathname === '/' ? getSectionHref(link) : '/' + getSectionHref(link)}
                                     onClick={(event) => { event.preventDefault(); handleNavClick(link.id); }}
                                     className="text-sm text-slate-600 hover:text-primary hover:underline underline-offset-4">{t(link.labelKey)}</a>
                             ))}
+                            <Link to="/store" className="text-sm font-semibold text-primary hover:underline underline-offset-4">Store</Link>
                         </div>
                         <div className="flex items-center gap-3">
+                            <Link
+                                to="/cart"
+                                aria-label={`Cart (${cartCount} items)`}
+                                className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-dark hover:bg-slate-100 hover:text-primary"
+                            >
+                                <ShoppingCart size={18} />
+                                <span>{cartCount}</span>
+                            </Link>
                             {user ? (
                             <div className="hidden lg:flex items-center gap-3">
+                                <Link to="/my-requests" className="text-sm text-slate-600 hover:text-primary">My Requests</Link>
                                 <span className="text-sm text-slate-700">{user.name}</span>
-                                <Button onClick={onLogout}>Log out</Button>
+                                <Button size="sm" onClick={onLogout}>Log out</Button>
                             </div>
                             ) : (
                             <div className="hidden lg:flex items-center gap-3">
@@ -86,8 +97,17 @@ export const Navbar = ({ user , onLogout }: NavbarProps) => {
                                         onClick={(event) => { event.preventDefault(); handleNavClick(link.id); }}
                                         className="py-3 text-slate-700 hover:text-primary">{t(link.labelKey)}</a>
                                 ))}
+                                <Link to="/store" onClick={() => setIsMenuOpen(false)} className="py-3 font-semibold text-primary hover:underline">
+                                    Store
+                                </Link>
+                                <Link to="/cart" onClick={() => setIsMenuOpen(false)} className="py-3 text-slate-700 hover:text-primary">
+                                    Cart ({cartCount})
+                                </Link>
                                 {user ? (
                                 <div className="flex flex-col gap-2 py-3 border-t border-slate-100 mt-1">
+                                    <Link to="/my-requests" onClick={() => setIsMenuOpen(false)} className="py-2 text-slate-700 hover:text-primary">
+                                    My Requests
+                                    </Link>
                                     <span className="text-sm text-slate-700">{user.name}</span>
                                     <Button
                                     onClick={() => {
