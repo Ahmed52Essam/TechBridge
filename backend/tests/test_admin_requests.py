@@ -28,6 +28,7 @@ def test_admin_endpoints_forbid_regular_user(client, db_session):
     assert product is not None
 
     signup_and_login(client, "Regular User", "customer@example.com")
+    assert client.get("/me").json()["is_admin"] is False
     created = client.post("/requests", json={"items": [{"product_id": product.id, "quantity": 1}]})
     assert created.status_code == 201
     request_id = created.json()["id"]
@@ -53,6 +54,7 @@ def test_admin_can_list_filter_and_update_request_status(client, db_session):
 
     # Admin logs in and lists all requests
     signup_and_login(client, "Admin", "ADMIN@example.com")
+    assert client.get("/me").json()["is_admin"] is True
     all_requests = client.get("/admin/requests")
     assert all_requests.status_code == 200
     assert len(all_requests.json()) == 1

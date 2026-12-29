@@ -8,7 +8,7 @@ import { SITE_SECTIONS, getNavbarLinks, getSectionHref } from '../../lib/navigat
 import Logo from '/TechBridgelogo.png';
 
 type NavbarProps ={
-    user : {name: string} | null;
+    user : {name: string; is_admin?: boolean} | null;
     onLogout: () => Promise<void>;
     cartCount: number;
 };
@@ -68,6 +68,9 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
                             {user ? (
                             <div className="hidden lg:flex items-center gap-3">
                                 <Link to="/my-requests" className="text-sm text-slate-600 hover:text-primary">My Requests</Link>
+                                {user.is_admin && (
+                                    <Link to="/admin/requests" className="text-sm font-semibold text-primary hover:underline underline-offset-4">Admin</Link>
+                                )}
                                 <span className="text-sm text-slate-700">{user.name}</span>
                                 <Button size="sm" onClick={onLogout}>Log out</Button>
                             </div>
@@ -108,6 +111,11 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
                                     <Link to="/my-requests" onClick={() => setIsMenuOpen(false)} className="py-2 text-slate-700 hover:text-primary">
                                     My Requests
                                     </Link>
+                                    {user.is_admin && (
+                                    <Link to="/admin/requests" onClick={() => setIsMenuOpen(false)} className="py-2 font-semibold text-primary hover:underline">
+                                    Admin
+                                    </Link>
+                                    )}
                                     <span className="text-sm text-slate-700">{user.name}</span>
                                     <Button
                                     onClick={() => {

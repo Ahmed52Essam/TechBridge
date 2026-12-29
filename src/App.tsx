@@ -21,11 +21,13 @@ import Login from './pages/Login';
 import Store from './pages/Store';
 import Cart from './pages/Cart';
 import MyRequests from './pages/MyRequests';
+import AdminRequests from './pages/AdminRequests';
 
 type User = {
-  id    : number;
-  name  : string;
-  email : string;
+  id       : number;
+  name     : string;
+  email    : string;
+  is_admin?: boolean;
 }
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -100,6 +102,7 @@ function App() {
               }
             />
             <Route path="/my-requests" element={<MyRequests user={user} />} />
+            <Route path="/admin/requests" element={<AdminRequests user={user} />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/signup" element={<Signup />} />
