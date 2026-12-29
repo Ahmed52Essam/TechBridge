@@ -17,6 +17,7 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["COOKIE_SECURE"] = "false"
 os.environ["COOKIE_SAMESITE"] = "lax"
 os.environ["CORS_ORIGINS"] = ""
+os.environ["ADMIN_EMAILS"] = "admin@example.com"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
