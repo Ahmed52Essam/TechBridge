@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { apiUrl } from '../lib/api';
-import { formatEgp, type QuoteRequestResponse } from '../lib/store';
+import { formatEgp, getRequestStatusMeta, type QuoteRequestResponse } from '../lib/store';
 
 type MyRequestsProps = {
   user: { id: number; name: string; email: string } | null;
@@ -109,15 +109,19 @@ export default function MyRequests({ user }: MyRequestsProps) {
 
       {!isLoading && !error && requests.length > 0 && (
         <div className="mt-8 space-y-5">
-          {requests.map((request) => (
-            <Card key={request.id} className="border-slate-200 bg-white">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="text-lg text-dark">Request #{request.id}</CardTitle>
-                  <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-semibold capitalize text-amber-800">
-                    {request.status}
-                  </span>
-                </div>
+          {requests.map((request) => {
+            const statusMeta = getRequestStatusMeta(request.status);
+            return (
+              <Card key={request.id} className="border-slate-200 bg-white">
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CardTitle className="text-lg text-dark">Request #{request.id}</CardTitle>
+                    <span
+                      className={`rounded-full px-3 py-0.5 text-xs font-semibold ${statusMeta.className}`}
+                    >
+                      {statusMeta.label}
+                    </span>
+                  </div>
                 <p className="text-xs text-slate-500">
                   Submitted {formatSubmittedAt(request.created_at)}
                 </p>
@@ -167,8 +171,9 @@ export default function MyRequests({ user }: MyRequestsProps) {
                   </span>
                 </div>
               </CardContent>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
     </section>

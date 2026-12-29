@@ -3,6 +3,7 @@ import {
   addToCart,
   formatEgp,
   getCartCount,
+  getRequestStatusMeta,
   getSafeNextPath,
   MAX_ITEM_QUANTITY,
   removeFromCart,
@@ -46,5 +47,18 @@ describe('store cart helpers', () => {
     expect(getSafeNextPath('//evil.example.com')).toBe('/');
     expect(getSafeNextPath('https://evil.example.com')).toBe('/');
     expect(getSafeNextPath(null)).toBe('/');
+  });
+
+  it('maps request statuses to color-coded labels with a safe fallback', () => {
+    expect(getRequestStatusMeta('pending')).toEqual({
+      label: 'Pending',
+      className: 'bg-amber-100 text-amber-800',
+    });
+    expect(getRequestStatusMeta('CONFIRMED').className).toContain('emerald');
+    expect(getRequestStatusMeta('cancelled').className).toContain('rose');
+    expect(getRequestStatusMeta('under_review')).toEqual({
+      label: 'Under Review',
+      className: 'bg-slate-100 text-slate-700',
+    });
   });
 });

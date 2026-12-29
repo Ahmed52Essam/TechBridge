@@ -2,6 +2,18 @@ export type ProductCategory = 'pc_bundle' | 'laptop_workstation';
 
 export type UseCase = 'cad' | 'programming' | 'graphic_design' | 'video_editing';
 
+export type RequestStatus =
+  | 'pending'
+  | 'contacted'
+  | 'confirmed'
+  | 'completed'
+  | 'cancelled';
+
+export type RequestStatusMeta = {
+  label: string;
+  className: string;
+};
+
 export type Product = {
   id: number;
   slug: string;
@@ -54,6 +66,29 @@ export const USE_CASE_LABELS: Record<UseCase, string> = {
   video_editing: 'Video Editing',
 };
 
+export const REQUEST_STATUS_META: Record<RequestStatus, RequestStatusMeta> = {
+  pending: {
+    label: 'Pending',
+    className: 'bg-amber-100 text-amber-800',
+  },
+  contacted: {
+    label: 'Contacted',
+    className: 'bg-sky-100 text-sky-800',
+  },
+  confirmed: {
+    label: 'Confirmed',
+    className: 'bg-emerald-100 text-emerald-800',
+  },
+  completed: {
+    label: 'Completed',
+    className: 'bg-indigo-100 text-indigo-800',
+  },
+  cancelled: {
+    label: 'Cancelled',
+    className: 'bg-rose-100 text-rose-800',
+  },
+};
+
 export const MAX_ITEM_QUANTITY = 500;
 const CART_STORAGE_KEY = 'techbridge_cart_v1';
 
@@ -80,6 +115,20 @@ export function getCategoryLabel(category: string): string {
     return CATEGORY_LABELS[category as ProductCategory];
   }
   return category.replace(/_/g, ' ');
+}
+
+export function getRequestStatusMeta(status: string): RequestStatusMeta {
+  const normalized = status.trim().toLowerCase();
+  if (normalized in REQUEST_STATUS_META) {
+    return REQUEST_STATUS_META[normalized as RequestStatus];
+  }
+  const formatted = normalized
+    ? normalized.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+    : 'Unknown';
+  return {
+    label: formatted,
+    className: 'bg-slate-100 text-slate-700',
+  };
 }
 
 export function loadCart(): CartItem[] {
