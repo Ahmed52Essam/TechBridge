@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Navbar } from './components/sections/Navbar';
 import { Footer } from './components/sections/Footer';
 import { WhatsAppButton } from './components/ui/WhatsAppButton';
+import { AiBuddyWidget } from './components/ui/AiBuddyWidget';
 import { apiUrl } from './lib/api';
 import {
   addToCart,
@@ -32,6 +33,7 @@ type User = {
 function App() {
   const [user, setUser] = useState<User | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => loadCart());
+  const [isAiBuddyOpen, setIsAiBuddyOpen] = useState(false);
 
   async function loadUser(): Promise<boolean> {
     try{
@@ -88,7 +90,16 @@ function App() {
         <main id="main-content" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/store" element={<Store cartCount={cartCount} onAddToCart={handleAddToCart} />} />
+            <Route
+              path="/store"
+              element={
+                <Store
+                  cartCount={cartCount}
+                  onAddToCart={handleAddToCart}
+                  onOpenAiBuddy={() => setIsAiBuddyOpen(true)}
+                />
+              }
+            />
             <Route
               path="/cart"
               element={
@@ -111,6 +122,12 @@ function App() {
         </main>
 
         <Footer />
+        <AiBuddyWidget
+          isOpen={isAiBuddyOpen}
+          onToggle={() => setIsAiBuddyOpen((prev) => !prev)}
+          onClose={() => setIsAiBuddyOpen(false)}
+          onAddToCart={handleAddToCart}
+        />
         <WhatsAppButton />
       </div>
     </Router>

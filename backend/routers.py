@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import logging
 from secrets import token_urlsafe
 from typing import Annotated
 from fastapi import APIRouter , Depends , HTTPException , Response , Cookie
@@ -13,14 +14,18 @@ from schemas import (
     QuoteRequestItemResponse ,
     QuoteRequestResponse ,
     AdminQuoteRequestResponse,
-    QuoteRequestStatusUpdate
+    QuoteRequestStatusUpdate,
+    AiBuddyRequest,
+    AiBuddyResponse
 )
 from security import hash_password ,verify_password
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
 from config import settings
+from ai_buddy import recommend_hardware
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 @router.post("/signup")
 def signup(data: SignupRequest, session: Annotated[Session, Depends(get_session)]):
@@ -430,3 +435,31 @@ def update_quote_request_status(
         user_name=owner.name,
         user_email=owner.email,
     )
+
+@router.post("/ai-buddy/recommend",response_model=AiBuddyResponse)
+def ai_buddy_recommend(data: AiBuddyRequest,
+                       session: Annotated[Session, Depends(get_session)]
+    ):
+    products= session.scalars(
+        select(Product).where(Product.is_active.is_(True)).order_by(Product.id)
+    ).all()
+    if not products:
+        raise HTTPException(
+            status_code=503,
+            detail="Hardware catalog is currently empty.",
+        )
+
+    if not settings.gemini_api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="TechBridge AI Buddy is not configured yet.",
+        )
+
+    try:
+        return recommend_hardware(data.message, data.history, products)
+    except Exception:
+        logger.exception("TechBridge AI Buddy request failed")
+        raise HTTPException(
+            status_code=502,
+            detail="TechBridge AI Buddy is temporarily unavailable. Please try again.",
+        )

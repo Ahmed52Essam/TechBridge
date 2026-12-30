@@ -289,9 +289,9 @@ export default function Cart({
                 <CardTitle className="text-lg text-dark">Estimated quote</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-baseline justify-between border-b border-slate-100 pb-4">
-                  <span className="text-sm text-slate-600">Monthly estimate</span>
-                  <span className="text-xl font-bold text-dark">
+                <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-4">
+                  <span className="text-sm text-slate-600 whitespace-nowrap">Monthly estimate</span>
+                  <span className="text-xl font-bold text-dark whitespace-nowrap">
                     {formatEgp(estimatedTotal)}
                     <span className="text-xs font-normal text-slate-500"> / mo</span>
                   </span>

@@ -3,3 +3,4 @@ SQLAlchemy
 pwdlib[argon2]
 pydantic-settings
 psycopg[binary]
+google-genai

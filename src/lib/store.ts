@@ -60,6 +60,39 @@ export type AdminQuoteRequestResponse = QuoteRequestResponse & {
   user_email: string;
 };
 
+export type AiBuddyMessage = {
+  role: 'user' | 'assistant';
+  content: string;
+};
+
+export type AiBuddyRecommendation = {
+  product_id: number;
+  product_slug: string;
+  product_name: string;
+  quantity: number;
+  unit_price_egp: number;
+  line_total_egp: number;
+  reason: string;
+};
+
+export type AiBuddyResponse = {
+  reply: string;
+  recommendations: AiBuddyRecommendation[];
+  estimated_monthly_egp: number;
+};
+
+export const AI_BUDDY_MAX_HISTORY = 10;
+export const AI_BUDDY_MAX_MESSAGE_LENGTH = 1000;
+const AI_BUDDY_STORAGE_KEY = 'techbridge_ai_buddy_v1';
+
+export type AiBuddyChatTurn = {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  recommendations?: AiBuddyRecommendation[];
+  estimatedMonthlyEgp?: number;
+};
+
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   pc_bundle: 'PC Bundle',
   laptop_workstation: 'Laptop Workstation',
@@ -217,4 +250,46 @@ export function getSafeNextPath(rawNext: string | null, fallback = '/'): string 
     return fallback;
   }
   return rawNext;
+}
+
+export function buildAiBuddyHistory(turns: AiBuddyMessage[]): AiBuddyMessage[] {
+  return turns
+    .map((turn) => ({
+      role: turn.role,
+      content: turn.content.trim().slice(0, AI_BUDDY_MAX_MESSAGE_LENGTH),
+    }))
+    .filter((turn) => turn.content.length > 0)
+    .slice(-AI_BUDDY_MAX_HISTORY);
+}
+
+export function loadAiBuddyTurns(): AiBuddyChatTurn[] {
+  try {
+    const raw = window.sessionStorage.getItem(AI_BUDDY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is AiBuddyChatTurn =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        typeof (entry as AiBuddyChatTurn).id === 'number' &&
+        ((entry as AiBuddyChatTurn).role === 'user' ||
+          (entry as AiBuddyChatTurn).role === 'assistant') &&
+        typeof (entry as AiBuddyChatTurn).content === 'string'
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveAiBuddyTurns(turns: AiBuddyChatTurn[]): void {
+  try {
+    if (turns.length === 0) {
+      window.sessionStorage.removeItem(AI_BUDDY_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(AI_BUDDY_STORAGE_KEY, JSON.stringify(turns));
+    }
+  } catch {
+    // Ignore storage quota or privacy-mode errors.
+  }
 }

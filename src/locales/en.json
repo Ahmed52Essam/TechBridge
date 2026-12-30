@@ -230,5 +230,102 @@
         "description": "Contact us for maintenance, replacement support or changes to your equipment."
       }
     ]
+  },
+  "store": {
+    "eyebrow": "TechBridge Store",
+    "title": "Hardware bundles & workstations",
+    "subtitle": "Browse PC bundles and workstation laptops priced monthly in EGP. Add the devices your team needs to your cart and submit a quote request—our sales team will confirm availability and final pricing.",
+    "cart": "Cart ({{count}})",
+    "aiShortcutTitle": "Not sure what to pick?",
+    "aiShortcutSubtitle": "TechBridge AI Buddy can recommend the right bundles for your team and budget.",
+    "aiShortcutButton": "Ask AI Buddy",
+    "filterCategoryLabel": "Filter by category",
+    "filterWorkloadLabel": "Filter by workload",
+    "categories": {
+      "all": "All hardware",
+      "pc_bundle": "PC Bundles",
+      "laptop_workstation": "Laptop Workstations"
+    },
+    "categoryBadges": {
+      "pc_bundle": "PC Bundle",
+      "laptop_workstation": "Laptop Workstation"
+    },
+    "workloads": {
+      "all": "All workloads",
+      "cad": "CAD",
+      "programming": "Programming",
+      "graphic_design": "Graphic Design",
+      "video_editing": "Video Editing"
+    },
+    "loading": "Loading hardware catalog...",
+    "loadError": "Could not load hardware catalog. Please try again.",
+    "networkError": "Could not reach the server. Please try again.",
+    "retry": "Retry",
+    "empty": "No hardware matches the selected filters.",
+    "clearFilters": "Clear filters",
+    "specs": {
+      "cpu": "CPU",
+      "gpu": "GPU",
+      "memory": "Memory",
+      "storage": "Storage"
+    },
+    "estimatedSubscription": "Estimated subscription",
+    "perMonth": "/ mo",
+    "quantityFor": "Quantity for {{name}}",
+    "addToCart": "Add to cart",
+    "added": "Added",
+    "disclaimer": "Prices shown are monthly estimates in EGP per device. Final quotes depend on team size, contract duration, and stock confirmation by our sales team."
+  },
+  "statuses": {
+    "pending": "Pending",
+    "contacted": "Contacted",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "requests": {
+    "requestNumber": "Request #{{id}}",
+    "submitted": "Submitted {{date}}",
+    "company": "Company:",
+    "phone": "Phone:",
+    "notes": "Notes:",
+    "estimatedTotal": "Estimated monthly total",
+    "perMonth": "/ mo",
+    "perMonthShort": "/mo",
+    "retry": "Retry",
+    "networkError": "Could not reach the server. Please try again.",
+    "logIn": "Log in"
+  },
+  "myRequests": {
+    "title": "My quote requests",
+    "signedOutDescription": "Log in to view your submitted hardware quote requests.",
+    "subtitle": "Track the hardware requests you've submitted to the TechBridge sales team.",
+    "newRequest": "New request",
+    "loading": "Loading your requests...",
+    "loadError": "Could not load your quote requests. Please try again.",
+    "empty": "You haven't submitted any quote requests yet.",
+    "browseStore": "Browse store"
+  },
+  "adminRequests": {
+    "eyebrow": "Admin Panel",
+    "signedOutTitle": "Admin quote requests",
+    "signedOutDescription": "Log in with an admin account to manage quote requests.",
+    "forbiddenTitle": "Admin access required",
+    "forbiddenDescription": "Your account ({{email}}) does not have permission to manage all quote requests.",
+    "viewMyRequests": "View my requests",
+    "title": "Manage quote requests",
+    "subtitle": "Review incoming customer requests and update their status.",
+    "refresh": "Refresh",
+    "filterStatusLabel": "Filter by status",
+    "all": "All",
+    "loading": "Loading quote requests...",
+    "forbiddenError": "Admin access is required to view all quote requests.",
+    "loadError": "Could not load quote requests. Please try again.",
+    "emptyAll": "No quote requests have been submitted yet.",
+    "emptyFiltered": "No {{status}} requests found.",
+    "statusLabel": "Status for request #{{id}}",
+    "updateStatus": "Update status",
+    "statusUpdated": "Status updated to {{status}}.",
+    "updateError": "Could not update status."
   }
 }
