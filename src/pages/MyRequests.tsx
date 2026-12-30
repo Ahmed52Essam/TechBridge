@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { apiUrl } from '../lib/api';
@@ -9,30 +10,33 @@ type MyRequestsProps = {
   user: { id: number; name: string; email: string } | null;
 };
 
-function formatSubmittedAt(value: string): string {
+function formatSubmittedAt(value: string, locale: string): string {
   const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`;
-  return new Date(normalized).toLocaleString('en-US');
+  return new Date(normalized).toLocaleString(locale);
 }
 
 export default function MyRequests({ user }: MyRequestsProps) {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language.startsWith('ar');
+  const dateLocale = isArabic ? 'ar-EG' : 'en-US';
   const [requests, setRequests] = useState<QuoteRequestResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [errorKey, setErrorKey] = useState<'loadError' | 'networkError' | ''>('');
 
   async function loadRequests() {
     if (!user) return;
     setIsLoading(true);
-    setError('');
+    setErrorKey('');
     try {
       const response = await fetch(apiUrl('/requests/me'), { credentials: 'include' });
       if (!response.ok) {
-        setError('Could not load your quote requests. Please try again.');
+        setErrorKey('loadError');
         return;
       }
       const data: QuoteRequestResponse[] = await response.json();
       setRequests(data);
     } catch {
-      setError('Could not reach the server. Please try again.');
+      setErrorKey('networkError');
     } finally {
       setIsLoading(false);
     }
@@ -44,18 +48,18 @@ export default function MyRequests({ user }: MyRequestsProps) {
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-2xl px-4 md:px-6 py-12">
+      <section dir={isArabic ? 'rtl' : 'ltr'} className="mx-auto max-w-2xl px-4 md:px-6 py-12">
         <Card className="border-slate-200 bg-white">
           <CardHeader>
-            <CardTitle className="text-2xl text-dark">My quote requests</CardTitle>
+            <CardTitle className="text-2xl text-dark">{t('myRequests.title')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-slate-600">Log in to view your submitted hardware quote requests.</p>
+            <p className="text-slate-600">{t('myRequests.signedOutDescription')}</p>
             <Link
               to="/login?next=/my-requests"
               className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white hover:bg-dark transition-colors"
             >
-              Log in
+              {t('requests.logIn')}
             </Link>
           </CardContent>
         </Card>
@@ -64,113 +68,128 @@ export default function MyRequests({ user }: MyRequestsProps) {
   }
 
   return (
-    <section className="mx-auto max-w-4xl px-4 md:px-6 py-12">
+    <section dir={isArabic ? 'rtl' : 'ltr'} className="mx-auto max-w-4xl px-4 md:px-6 py-12">
       <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-dark">My quote requests</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Track the hardware requests you've submitted to the TechBridge sales team.
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-dark">{t('myRequests.title')}</h1>
+          <p className="mt-2 text-sm text-slate-600">{t('myRequests.subtitle')}</p>
         </div>
         <Link
           to="/store"
-          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-white hover:bg-dark transition-colors shrink-0"
+          className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-white hover:bg-dark transition-colors shrink-0 whitespace-nowrap"
         >
-          New request
+          {t('myRequests.newRequest')}
         </Link>
       </div>
 
       {isLoading && (
         <p className="mt-8 text-slate-600" role="status">
-          Loading your requests...
+          {t('myRequests.loading')}
         </p>
       )}
 
-      {!isLoading && error && (
+      {!isLoading && errorKey && (
         <div className="mt-8 rounded-lg border border-red-200 bg-red-50 p-5 text-red-800" role="alert">
-          <p>{error}</p>
+          <p>{errorKey === 'networkError' ? t('requests.networkError') : t('myRequests.loadError')}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={loadRequests}>
-            Retry
+            {t('requests.retry')}
           </Button>
         </div>
       )}
 
-      {!isLoading && !error && requests.length === 0 && (
+      {!isLoading && !errorKey && requests.length === 0 && (
         <div className="mt-10 rounded-lg border border-slate-200 bg-white p-10 text-center">
-          <p className="text-slate-700 font-medium">You haven't submitted any quote requests yet.</p>
+          <p className="text-slate-700 font-medium">{t('myRequests.empty')}</p>
           <Link
             to="/store"
             className="mt-4 inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white hover:bg-dark transition-colors"
           >
-            Browse store
+            {t('myRequests.browseStore')}
           </Link>
         </div>
       )}
 
-      {!isLoading && !error && requests.length > 0 && (
+      {!isLoading && !errorKey && requests.length > 0 && (
         <div className="mt-8 space-y-5">
           {requests.map((request) => {
             const statusMeta = getRequestStatusMeta(request.status);
+            const statusLabel = t(`statuses.${request.status.trim().toLowerCase()}`, {
+              defaultValue: statusMeta.label,
+            });
+
             return (
               <Card key={request.id} className="border-slate-200 bg-white">
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-lg text-dark">Request #{request.id}</CardTitle>
+                    <CardTitle className="text-lg text-dark">
+                      {t('requests.requestNumber', { id: request.id })}
+                    </CardTitle>
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-semibold ${statusMeta.className}`}
                     >
-                      {statusMeta.label}
+                      {statusLabel}
                     </span>
                   </div>
-                <p className="text-xs text-slate-500">
-                  Submitted {formatSubmittedAt(request.created_at)}
-                </p>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <ul className="divide-y divide-slate-100 text-sm">
-                  {request.items.map((item) => (
-                    <li key={item.product_id} className="flex items-center justify-between py-2">
-                      <span className="text-slate-700">
-                        {item.quantity} × {item.product_name}{' '}
-                        <span className="text-xs text-slate-500">
-                          ({formatEgp(item.unit_price_egp)}/mo)
+                  <p className="text-xs text-slate-500">
+                    {t('requests.submitted', {
+                      date: formatSubmittedAt(request.created_at, dateLocale),
+                    })}
+                  </p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <ul className="divide-y divide-slate-100 text-sm">
+                    {request.items.map((item) => (
+                      <li key={item.product_id} className="flex items-center justify-between gap-3 py-2">
+                        <span className="text-slate-700">
+                          <span dir="ltr">
+                            {item.quantity} × {item.product_name}
+                          </span>{' '}
+                          <span className="text-xs text-slate-500">
+                            (<span dir="ltr">{formatEgp(item.unit_price_egp)}</span>{' '}
+                            {t('requests.perMonthShort')})
+                          </span>
                         </span>
-                      </span>
-                      <span className="font-semibold text-dark">
-                        {formatEgp(item.line_total_egp)} / mo
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                        <span className="font-semibold text-dark whitespace-nowrap">
+                          <span dir="ltr">{formatEgp(item.line_total_egp)}</span>{' '}
+                          {t('requests.perMonth')}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
 
-                {(request.company_name || request.phone || request.notes) && (
-                  <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
-                    {request.company_name && (
-                      <p>
-                        <span className="font-semibold text-slate-700">Company:</span>{' '}
-                        {request.company_name}
-                      </p>
-                    )}
-                    {request.phone && (
-                      <p>
-                        <span className="font-semibold text-slate-700">Phone:</span> {request.phone}
-                      </p>
-                    )}
-                    {request.notes && (
-                      <p>
-                        <span className="font-semibold text-slate-700">Notes:</span> {request.notes}
-                      </p>
-                    )}
+                  {(request.company_name || request.phone || request.notes) && (
+                    <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
+                      {request.company_name && (
+                        <p>
+                          <span className="font-semibold text-slate-700">
+                            {t('requests.company')}
+                          </span>{' '}
+                          <span dir="auto">{request.company_name}</span>
+                        </p>
+                      )}
+                      {request.phone && (
+                        <p>
+                          <span className="font-semibold text-slate-700">{t('requests.phone')}</span>{' '}
+                          <span dir="ltr">{request.phone}</span>
+                        </p>
+                      )}
+                      {request.notes && (
+                        <p>
+                          <span className="font-semibold text-slate-700">{t('requests.notes')}</span>{' '}
+                          <span dir="auto">{request.notes}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex items-baseline justify-between gap-3 border-t border-slate-200 pt-3">
+                    <span className="text-sm text-slate-600">{t('requests.estimatedTotal')}</span>
+                    <span className="text-lg font-bold text-dark whitespace-nowrap">
+                      <span dir="ltr">{formatEgp(request.estimated_monthly_egp)}</span>{' '}
+                      {t('requests.perMonth')}
+                    </span>
                   </div>
-                )}
-
-                <div className="flex items-baseline justify-between border-t border-slate-200 pt-3">
-                  <span className="text-sm text-slate-600">Estimated monthly total</span>
-                  <span className="text-lg font-bold text-dark">
-                    {formatEgp(request.estimated_monthly_egp)} / mo
-                  </span>
-                </div>
-              </CardContent>
+                </CardContent>
               </Card>
             );
           })}

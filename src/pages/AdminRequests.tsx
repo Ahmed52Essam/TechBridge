@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { apiUrl } from '../lib/api';
@@ -16,32 +17,29 @@ type AdminRequestsProps = {
   user: { id: number; name: string; email: string; is_admin?: boolean } | null;
 };
 
-const STATUS_FILTERS: Array<{ value: 'all' | RequestStatus; label: string }> = [
-  { value: 'all', label: 'All' },
-  ...REQUEST_STATUS_OPTIONS.map((status) => ({
-    value: status,
-    label: REQUEST_STATUS_META[status].label,
-  })),
-];
+const STATUS_FILTER_VALUES: Array<'all' | RequestStatus> = ['all', ...REQUEST_STATUS_OPTIONS];
 
-function formatSubmittedAt(value: string): string {
+function formatSubmittedAt(value: string, locale: string): string {
   const normalized = /[zZ]|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`;
-  return new Date(normalized).toLocaleString('en-US');
+  return new Date(normalized).toLocaleString(locale);
 }
 
 export default function AdminRequests({ user }: AdminRequestsProps) {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language.startsWith('ar');
+  const dateLocale = isArabic ? 'ar-EG' : 'en-US';
   const [requests, setRequests] = useState<AdminQuoteRequestResponse[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | RequestStatus>('all');
   const [draftStatuses, setDraftStatuses] = useState<Record<number, RequestStatus>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<Record<number, { type: 'success' | 'error'; text: string }>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [errorText, setErrorText] = useState('');
 
   async function loadRequests(selectedStatus: 'all' | RequestStatus = statusFilter) {
     if (!user?.is_admin) return;
     setIsLoading(true);
-    setError('');
+    setErrorText('');
     try {
       const query = selectedStatus === 'all' ? '' : `?status=${encodeURIComponent(selectedStatus)}`;
       const response = await fetch(apiUrl(`/admin/requests${query}`), {
@@ -49,9 +47,9 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
       });
       if (!response.ok) {
         if (response.status === 403) {
-          setError('Admin access is required to view all quote requests.');
+          setErrorText(t('adminRequests.forbiddenError'));
         } else {
-          setError('Could not load quote requests. Please try again.');
+          setErrorText(t('adminRequests.loadError'));
         }
         return;
       }
@@ -64,7 +62,7 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
       }
       setDraftStatuses(nextDrafts);
     } catch {
-      setError('Could not reach the server. Please try again.');
+      setErrorText(t('requests.networkError'));
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +98,7 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
           ...prev,
           [requestId]: {
             type: 'error',
-            text: result.detail ?? 'Could not update status.',
+            text: result.detail ?? t('adminRequests.updateError'),
           },
         }));
         return;
@@ -111,11 +109,14 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
       } else {
         setRequests((prev) => prev.map((req) => (req.id === requestId ? result : req)));
       }
+      const statusLabel = t(`statuses.${result.status.trim().toLowerCase()}`, {
+        defaultValue: getRequestStatusMeta(result.status).label,
+      });
       setFeedback((prev) => ({
         ...prev,
         [requestId]: {
           type: 'success',
-          text: result.message ?? `Status updated to ${result.status}.`,
+          text: t('adminRequests.statusUpdated', { status: statusLabel }),
         },
       }));
     } catch {
@@ -123,7 +124,7 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
         ...prev,
         [requestId]: {
           type: 'error',
-          text: 'Could not reach the server. Please try again.',
+          text: t('requests.networkError'),
         },
       }));
     } finally {
@@ -133,18 +134,18 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-2xl px-4 md:px-6 py-12">
+      <section dir={isArabic ? 'rtl' : 'ltr'} className="mx-auto max-w-2xl px-4 md:px-6 py-12">
         <Card className="border-slate-200 bg-white">
           <CardHeader>
-            <CardTitle className="text-2xl text-dark">Admin quote requests</CardTitle>
+            <CardTitle className="text-2xl text-dark">{t('adminRequests.signedOutTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-slate-600">Log in with an admin account to manage quote requests.</p>
+            <p className="text-slate-600">{t('adminRequests.signedOutDescription')}</p>
             <Link
               to="/login?next=/admin/requests"
               className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white hover:bg-dark transition-colors"
             >
-              Log in
+              {t('requests.logIn')}
             </Link>
           </CardContent>
         </Card>
@@ -154,20 +155,20 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
 
   if (!user.is_admin) {
     return (
-      <section className="mx-auto max-w-2xl px-4 md:px-6 py-12">
+      <section dir={isArabic ? 'rtl' : 'ltr'} className="mx-auto max-w-2xl px-4 md:px-6 py-12">
         <Card className="border-rose-200 bg-white">
           <CardHeader>
-            <CardTitle className="text-2xl text-dark">Admin access required</CardTitle>
+            <CardTitle className="text-2xl text-dark">{t('adminRequests.forbiddenTitle')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-slate-600">
-              Your account ({user.email}) does not have permission to manage all quote requests.
+              {t('adminRequests.forbiddenDescription', { email: user.email })}
             </p>
             <Link
               to="/my-requests"
               className="inline-flex h-10 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white hover:bg-dark transition-colors"
             >
-              View my requests
+              {t('adminRequests.viewMyRequests')}
             </Link>
           </CardContent>
         </Card>
@@ -176,35 +177,43 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-4 md:px-6 py-12">
+    <section dir={isArabic ? 'rtl' : 'ltr'} className="mx-auto max-w-5xl px-4 md:px-6 py-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <p className="text-sm font-medium text-primary">Admin Panel</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-dark">Manage quote requests</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Review incoming customer requests and update their status.
-          </p>
+          <p className="text-sm font-medium text-primary">{t('adminRequests.eyebrow')}</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-dark">
+            {t('adminRequests.title')}
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">{t('adminRequests.subtitle')}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => loadRequests(statusFilter)}>
-          Refresh
+          {t('adminRequests.refresh')}
         </Button>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by status">
-        {STATUS_FILTERS.map((filter) => {
-          const active = statusFilter === filter.value;
+      <div
+        className="mt-6 flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label={t('adminRequests.filterStatusLabel')}
+      >
+        {STATUS_FILTER_VALUES.map((value) => {
+          const active = statusFilter === value;
+          const label =
+            value === 'all'
+              ? t('adminRequests.all')
+              : t(`statuses.${value}`, { defaultValue: REQUEST_STATUS_META[value].label });
           return (
             <button
-              key={filter.value}
+              key={value}
               type="button"
-              onClick={() => setStatusFilter(filter.value)}
+              onClick={() => setStatusFilter(value)}
               className={
                 active
                   ? 'rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white'
                   : 'rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-primary hover:text-primary'
               }
             >
-              {filter.label}
+              {label}
             </button>
           );
         })}
@@ -212,33 +221,40 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
 
       {isLoading && (
         <p className="mt-8 text-slate-600" role="status">
-          Loading quote requests...
+          {t('adminRequests.loading')}
         </p>
       )}
 
-      {!isLoading && error && (
+      {!isLoading && errorText && (
         <div className="mt-8 rounded-lg border border-red-200 bg-red-50 p-5 text-red-800" role="alert">
-          <p>{error}</p>
+          <p>{errorText}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={() => loadRequests(statusFilter)}>
-            Retry
+            {t('requests.retry')}
           </Button>
         </div>
       )}
 
-      {!isLoading && !error && requests.length === 0 && (
+      {!isLoading && !errorText && requests.length === 0 && (
         <div className="mt-10 rounded-lg border border-slate-200 bg-white p-10 text-center">
           <p className="text-slate-700 font-medium">
             {statusFilter === 'all'
-              ? 'No quote requests have been submitted yet.'
-              : `No ${REQUEST_STATUS_META[statusFilter].label.toLowerCase()} requests found.`}
+              ? t('adminRequests.emptyAll')
+              : t('adminRequests.emptyFiltered', {
+                  status: t(`statuses.${statusFilter}`, {
+                    defaultValue: REQUEST_STATUS_META[statusFilter].label,
+                  }),
+                })}
           </p>
         </div>
       )}
 
-      {!isLoading && !error && requests.length > 0 && (
+      {!isLoading && !errorText && requests.length > 0 && (
         <div className="mt-8 space-y-5">
           {requests.map((request) => {
             const statusMeta = getRequestStatusMeta(request.status);
+            const statusLabel = t(`statuses.${request.status.trim().toLowerCase()}`, {
+              defaultValue: statusMeta.label,
+            });
             const selectedStatus = draftStatuses[request.id] ?? (request.status as RequestStatus);
             const rowFeedback = feedback[request.id];
             const isDirty = selectedStatus !== request.status;
@@ -247,34 +263,46 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
               <Card key={request.id} className="border-slate-200 bg-white">
                 <CardHeader className="pb-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <CardTitle className="text-lg text-dark">Request #{request.id}</CardTitle>
+                    <CardTitle className="text-lg text-dark">
+                      {t('requests.requestNumber', { id: request.id })}
+                    </CardTitle>
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-semibold ${statusMeta.className}`}
                     >
-                      {statusMeta.label}
+                      {statusLabel}
                     </span>
                   </div>
                   <p className="text-sm text-slate-700">
-                    <span className="font-medium">{request.user_name}</span>{' '}
-                    <span className="text-slate-500">({request.user_email})</span>
+                    <span className="font-medium" dir="auto">
+                      {request.user_name}
+                    </span>{' '}
+                    <span className="text-slate-500" dir="ltr">
+                      ({request.user_email})
+                    </span>
                   </p>
                   <p className="text-xs text-slate-500">
-                    Submitted {formatSubmittedAt(request.created_at)}
+                    {t('requests.submitted', {
+                      date: formatSubmittedAt(request.created_at, dateLocale),
+                    })}
                   </p>
                 </CardHeader>
 
                 <CardContent className="space-y-4">
                   <ul className="divide-y divide-slate-100 text-sm">
                     {request.items.map((item) => (
-                      <li key={item.product_id} className="flex items-center justify-between py-2">
+                      <li key={item.product_id} className="flex items-center justify-between gap-3 py-2">
                         <span className="text-slate-700">
-                          {item.quantity} × {item.product_name}{' '}
+                          <span dir="ltr">
+                            {item.quantity} × {item.product_name}
+                          </span>{' '}
                           <span className="text-xs text-slate-500">
-                            ({formatEgp(item.unit_price_egp)}/mo)
+                            (<span dir="ltr">{formatEgp(item.unit_price_egp)}</span>{' '}
+                            {t('requests.perMonthShort')})
                           </span>
                         </span>
-                        <span className="font-semibold text-dark">
-                          {formatEgp(item.line_total_egp)} / mo
+                        <span className="font-semibold text-dark whitespace-nowrap">
+                          <span dir="ltr">{formatEgp(item.line_total_egp)}</span>{' '}
+                          {t('requests.perMonth')}
                         </span>
                       </li>
                     ))}
@@ -284,20 +312,22 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
                     <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
                       {request.company_name && (
                         <p>
-                          <span className="font-semibold text-slate-700">Company:</span>{' '}
-                          {request.company_name}
+                          <span className="font-semibold text-slate-700">
+                            {t('requests.company')}
+                          </span>{' '}
+                          <span dir="auto">{request.company_name}</span>
                         </p>
                       )}
                       {request.phone && (
                         <p>
-                          <span className="font-semibold text-slate-700">Phone:</span>{' '}
-                          {request.phone}
+                          <span className="font-semibold text-slate-700">{t('requests.phone')}</span>{' '}
+                          <span dir="ltr">{request.phone}</span>
                         </p>
                       )}
                       {request.notes && (
                         <p>
-                          <span className="font-semibold text-slate-700">Notes:</span>{' '}
-                          {request.notes}
+                          <span className="font-semibold text-slate-700">{t('requests.notes')}</span>{' '}
+                          <span dir="auto">{request.notes}</span>
                         </p>
                       )}
                     </div>
@@ -305,15 +335,16 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-200 pt-4">
                     <div>
-                      <p className="text-xs text-slate-500">Estimated monthly total</p>
-                      <p className="text-lg font-bold text-dark">
-                        {formatEgp(request.estimated_monthly_egp)} / mo
+                      <p className="text-xs text-slate-500">{t('requests.estimatedTotal')}</p>
+                      <p className="text-lg font-bold text-dark whitespace-nowrap">
+                        <span dir="ltr">{formatEgp(request.estimated_monthly_egp)}</span>{' '}
+                        {t('requests.perMonth')}
                       </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
                       <label htmlFor={`status-${request.id}`} className="sr-only">
-                        Status for request #{request.id}
+                        {t('adminRequests.statusLabel', { id: request.id })}
                       </label>
                       <select
                         id={`status-${request.id}`}
@@ -328,7 +359,9 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
                       >
                         {REQUEST_STATUS_OPTIONS.map((status) => (
                           <option key={status} value={status}>
-                            {REQUEST_STATUS_META[status].label}
+                            {t(`statuses.${status}`, {
+                              defaultValue: REQUEST_STATUS_META[status].label,
+                            })}
                           </option>
                         ))}
                       </select>
@@ -338,7 +371,7 @@ export default function AdminRequests({ user }: AdminRequestsProps) {
                         isLoading={savingId === request.id}
                         onClick={() => handleStatusUpdate(request.id)}
                       >
-                        Update status
+                        {t('adminRequests.updateStatus')}
                       </Button>
                     </div>
                   </div>
