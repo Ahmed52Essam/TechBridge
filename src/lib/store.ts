@@ -83,6 +83,15 @@ export type AiBuddyResponse = {
 
 export const AI_BUDDY_MAX_HISTORY = 10;
 export const AI_BUDDY_MAX_MESSAGE_LENGTH = 1000;
+const AI_BUDDY_STORAGE_KEY = 'techbridge_ai_buddy_v1';
+
+export type AiBuddyChatTurn = {
+  id: number;
+  role: 'user' | 'assistant';
+  content: string;
+  recommendations?: AiBuddyRecommendation[];
+  estimatedMonthlyEgp?: number;
+};
 
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   pc_bundle: 'PC Bundle',
@@ -251,4 +260,36 @@ export function buildAiBuddyHistory(turns: AiBuddyMessage[]): AiBuddyMessage[] {
     }))
     .filter((turn) => turn.content.length > 0)
     .slice(-AI_BUDDY_MAX_HISTORY);
+}
+
+export function loadAiBuddyTurns(): AiBuddyChatTurn[] {
+  try {
+    const raw = window.sessionStorage.getItem(AI_BUDDY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is AiBuddyChatTurn =>
+        typeof entry === 'object' &&
+        entry !== null &&
+        typeof (entry as AiBuddyChatTurn).id === 'number' &&
+        ((entry as AiBuddyChatTurn).role === 'user' ||
+          (entry as AiBuddyChatTurn).role === 'assistant') &&
+        typeof (entry as AiBuddyChatTurn).content === 'string'
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveAiBuddyTurns(turns: AiBuddyChatTurn[]): void {
+  try {
+    if (turns.length === 0) {
+      window.sessionStorage.removeItem(AI_BUDDY_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(AI_BUDDY_STORAGE_KEY, JSON.stringify(turns));
+    }
+  } catch {
+    // Ignore storage quota or privacy-mode errors.
+  }
 }

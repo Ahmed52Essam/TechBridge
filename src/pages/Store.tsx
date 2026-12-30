@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Laptop, Monitor, ShoppingCart } from 'lucide-react';
+import { Check, Laptop, Monitor, ShoppingCart, Sparkles } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/Card';
-import { AiBuddyPanel } from '../components/sections/AiBuddyPanel';
 import { apiUrl } from '../lib/api';
 import {
   formatEgp,
@@ -15,10 +14,12 @@ import {
   type ProductCategory,
   type UseCase,
 } from '../lib/store';
+import Logo from '/TechBridgelogo.png';
 
 type StoreProps = {
   cartCount: number;
   onAddToCart: (productId: number, quantity: number) => void;
+  onOpenAiBuddy: () => void;
 };
 
 const CATEGORY_FILTERS: Array<{ value: 'all' | ProductCategory; label: string }> = [
@@ -35,7 +36,7 @@ const USE_CASE_FILTERS: Array<{ value: 'all' | UseCase; label: string }> = [
   { value: 'video_editing', label: 'Video Editing' },
 ];
 
-export default function Store({ cartCount, onAddToCart }: StoreProps) {
+export default function Store({ cartCount, onAddToCart, onOpenAiBuddy }: StoreProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -121,7 +122,35 @@ export default function Store({ cartCount, onAddToCart }: StoreProps) {
         </Link>
       </div>
 
-      <AiBuddyPanel onAddToCart={onAddToCart} />
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-primary/20 bg-gradient-to-r from-sky-50/80 via-white to-indigo-50/60 px-4 py-3.5 shadow-sm">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary via-sky-500 to-indigo-600 p-[2px] shrink-0">
+            <div className="flex h-full w-full items-center justify-center rounded-full bg-white">
+              <img src={Logo} alt="" className="h-5 w-5 object-contain" />
+            </div>
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-white ring-2 ring-white"
+            >
+              <Sparkles className="h-2.5 w-2.5" />
+            </span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-dark">Not sure what to pick?</p>
+            <p className="text-xs text-slate-600">
+              TechBridge AI Buddy can recommend the right bundles for your team and budget.
+            </p>
+          </div>
+        </div>
+        <Button
+          size="sm"
+          onClick={onOpenAiBuddy}
+          leftIcon={<Sparkles className="h-3.5 w-3.5" />}
+          className="shrink-0 self-start sm:self-auto"
+        >
+          Ask AI Buddy
+        </Button>
+      </div>
 
       <div className="mt-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
