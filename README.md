@@ -8,6 +8,7 @@ Live site: [https://techbridge-eg.com](https://techbridge-eg.com)
 
 ## Key Features
 
+- **TechBridge AI Buddy** (floating button across all pages + `/store` shortcut): Bilingual (English/Arabic) hardware advisor powered by Google AI Studio (`google-genai`). Grounds answers in the live active `products` catalog, uses structured JSON outputs, drops any hallucinated product IDs, calculates monthly EGP totals server-side, persists chat in `sessionStorage` per tab, and adds verified picks directly to `/cart`.
 - **Hardware Store (`/store`)**: Public catalog of PC bundles and laptop workstations with category and workload filters (`CAD`, `Programming`, `Graphic Design`, `Video Editing`).
 - **Cart & Quote Requests (`/cart`)**: Persistent cart in `localStorage` (storing only `{ productId, quantity }`). Submitting a quote request recalculates totals **server-side** from database prices and snapshots unit prices for historical accuracy.
 - **Customer Request Tracking (`/my-requests`)**: Authenticated view showing only the signed-in user's submitted requests with color-coded statuses (`Pending`, `Contacted`, `Confirmed`, `Completed`, `Cancelled`).
@@ -43,6 +44,7 @@ Live site: [https://techbridge-eg.com](https://techbridge-eg.com)
 - SQLAlchemy 2, Pydantic v2, `pydantic-settings`
 - `pwdlib[argon2]` (Argon2 password hashing)
 - `psycopg[binary]` (PostgreSQL driver)
+- `google-genai` (official Gemini API SDK for TechBridge AI Buddy)
 - `pytest` (isolated `backend/test.db`)
 
 ---
@@ -60,7 +62,9 @@ TechBridge/
 │   │   ├── test_auth.py      # Auth & session tests
 │   │   ├── test_products.py  # Catalog & seeding tests
 │   │   ├── test_requests.py  # Quote creation, snapshots & user isolation
-│   │   └── test_admin_requests.py # RBAC (401/403), filtering & status updates
+│   │   ├── test_admin_requests.py # RBAC (401/403), filtering & status updates
+│   │   └── test_ai_buddy.py  # Mocked AI Buddy validation, hallucination & error tests
+│   ├── ai_buddy.py           # Gemini catalog grounding, structured JSON & verification
 │   ├── config.py             # Settings loaded from env / backend/.env
 │   ├── database.py           # SQLAlchemy engine & session dependency
 │   ├── main.py               # FastAPI app, table creation, optional CORS
@@ -75,7 +79,7 @@ TechBridge/
 ├── src/
 │   ├── components/
 │   │   ├── sections/         # Navbar, Hero, Catalog, Contact, Footer, etc.
-│   │   └── ui/               # Button, Card, Input, WhatsAppButton
+│   │   └── ui/               # Button, Card, Input, WhatsAppButton, AiBuddyWidget
 │   ├── lib/
 │   │   ├── api.ts            # apiUrl() helper using VITE_API_BASE_URL (default /api)
 │   │   ├── store.ts          # Store types, status styles, cart & formatting helpers
@@ -107,6 +111,7 @@ TechBridge/
 | `GET` | `/requests/me` | User | List the signed-in user's own requests |
 | `GET` | `/admin/requests` | Admin | List all requests (optional `?status=`) |
 | `PATCH` | `/admin/requests/{request_id}/status` | Admin | Update a request's status (`pending`, `contacted`, `confirmed`, `completed`, `cancelled`) |
+| `POST` | `/ai-buddy/recommend` | Public | Multi-turn hardware advisor (structured JSON, verified against live DB prices) |
 
 > Note: `is_admin` on `GET /me` is strictly for frontend UI visibility. Access control is enforced on the backend by `require_admin` (`401` if logged out, `403` if email is not in `ADMIN_EMAILS`).
 
@@ -123,6 +128,8 @@ TechBridge/
 | `COOKIE_SAMESITE` | `lax` | Session cookie `SameSite` policy (`lax`, `strict`, or `none`). |
 | `CORS_ORIGINS` | `""` | Comma-separated allowed origins (leave empty when using the same-origin `/api` proxy). |
 | `ADMIN_EMAILS` | `""` | Comma-separated emails granted admin access (case-insensitive; empty means no admins). |
+| `GEMINI_API_KEY` | `""` | Google AI Studio API key (server-side only; never expose in React). |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model code used by TechBridge AI Buddy. |
 
 ### Frontend (optional)
 
@@ -183,11 +190,11 @@ Open `http://localhost:5173` (or `http://127.0.0.1:5173`). Key routes:
 
 ### Run Tests Locally
 ```bash
-# Backend tests (21 tests; uses isolated backend/test.db and cleans it up)
+# Backend tests (25 tests; uses isolated backend/test.db and cleans it up)
 cd backend
 python -m pytest -v
 
-# Frontend checks (13 tests + typecheck + production build)
+# Frontend checks (14 tests + typecheck + production build)
 npx vitest run
 npm run build
 npm run lint
