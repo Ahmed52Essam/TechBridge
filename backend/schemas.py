@@ -74,3 +74,25 @@ class AdminQuoteRequestResponse(QuoteRequestResponse):
     user_id : int   
     user_name : str
     user_email : str
+
+class AiBuddyMessage(BaseModel):
+    role : Literal["user","assistant"]
+    content : str = Field(min_length=1, max_length=1000)
+
+class AiBuddyRequest(BaseModel):
+    message : str = Field(min_length=1 , max_length=1000)
+    history : list[AiBuddyMessage] = Field(default_factory=list, max_length=10)
+
+class AiBuddyRecommendation(BaseModel):
+    product_id: int
+    product_slug: str
+    product_name: str
+    quantity: int = Field(ge=1 , le=500)
+    unit_price_egp: int
+    line_total_egp: int
+    reason : str
+
+class AiBuddyResponse(BaseModel):
+    reply : str
+    recommendations : list[AiBuddyRecommendation]
+    estimated_monthly_egp : int

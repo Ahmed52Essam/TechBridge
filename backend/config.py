@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     cookie_samesite : Literal["lax", "strict", "none"] = "lax"
     cors_origins : str = ""
     admin_emails : str = ""
+    gemini_api_key : str = ""
+    gemini_model : str = "gemini-3.5-flash-lite"
 
     @property
     def allowed_origins(self) -> list[str]:

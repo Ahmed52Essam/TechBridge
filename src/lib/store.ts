@@ -60,6 +60,30 @@ export type AdminQuoteRequestResponse = QuoteRequestResponse & {
   user_email: string;
 };
 
+export type AiBuddyMessage = {
+  role: 'user' | 'assistant';
+  content: string;
+};
+
+export type AiBuddyRecommendation = {
+  product_id: number;
+  product_slug: string;
+  product_name: string;
+  quantity: number;
+  unit_price_egp: number;
+  line_total_egp: number;
+  reason: string;
+};
+
+export type AiBuddyResponse = {
+  reply: string;
+  recommendations: AiBuddyRecommendation[];
+  estimated_monthly_egp: number;
+};
+
+export const AI_BUDDY_MAX_HISTORY = 10;
+export const AI_BUDDY_MAX_MESSAGE_LENGTH = 1000;
+
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
   pc_bundle: 'PC Bundle',
   laptop_workstation: 'Laptop Workstation',
@@ -217,4 +241,14 @@ export function getSafeNextPath(rawNext: string | null, fallback = '/'): string 
     return fallback;
   }
   return rawNext;
+}
+
+export function buildAiBuddyHistory(turns: AiBuddyMessage[]): AiBuddyMessage[] {
+  return turns
+    .map((turn) => ({
+      role: turn.role,
+      content: turn.content.trim().slice(0, AI_BUDDY_MAX_MESSAGE_LENGTH),
+    }))
+    .filter((turn) => turn.content.length > 0)
+    .slice(-AI_BUDDY_MAX_HISTORY);
 }

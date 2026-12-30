@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, Laptop, Monitor, ShoppingCart } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../components/ui/Card';
+import { AiBuddyPanel } from '../components/sections/AiBuddyPanel';
 import { apiUrl } from '../lib/api';
 import {
   formatEgp,
@@ -119,6 +120,8 @@ export default function Store({ cartCount, onAddToCart }: StoreProps) {
           <span>Cart ({cartCount})</span>
         </Link>
       </div>
+
+      <AiBuddyPanel onAddToCart={onAddToCart} />
 
       <div className="mt-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">

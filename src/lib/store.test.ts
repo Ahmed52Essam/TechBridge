@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   addToCart,
+  AI_BUDDY_MAX_HISTORY,
+  buildAiBuddyHistory,
   formatEgp,
   getCartCount,
   getRequestStatusMeta,
@@ -60,5 +62,20 @@ describe('store cart helpers', () => {
       label: 'Under Review',
       className: 'bg-slate-100 text-slate-700',
     });
+  });
+
+  it('caps and trims AI Buddy conversation history', () => {
+    const turns = Array.from({ length: AI_BUDDY_MAX_HISTORY + 4 }, (_, index) => ({
+      role: (index % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+      content: `  message ${index}  `,
+    }));
+    const history = buildAiBuddyHistory([
+      ...turns,
+      { role: 'user', content: '   ' },
+    ]);
+
+    expect(history).toHaveLength(AI_BUDDY_MAX_HISTORY);
+    expect(history[0]).toEqual({ role: 'user', content: 'message 4' });
+    expect(history[history.length - 1]).toEqual({ role: 'assistant', content: 'message 13' });
   });
 });
