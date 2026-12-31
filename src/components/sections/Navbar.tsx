@@ -56,10 +56,10 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
                             ))}
                         </div>
                         <div className="flex items-center gap-2 xl:gap-3 shrink-0">
-                            <Link to="/store" className="hidden lg:inline-flex text-sm font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">Store</Link>
+                            <Link to="/store" className="hidden lg:inline-flex text-sm font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">{t('nav.store')}</Link>
                             <Link
                                 to="/cart"
-                                aria-label={`Cart (${cartCount} items)`}
+                                aria-label={t('nav.cartAria', { count: cartCount })}
                                 className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-dark hover:bg-slate-100 hover:text-primary whitespace-nowrap shrink-0"
                             >
                                 <ShoppingCart size={18} />
@@ -67,17 +67,17 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
                             </Link>
                             {user ? (
                             <div className="hidden lg:flex items-center gap-2 xl:gap-3">
-                                <Link to="/my-requests" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">My Requests</Link>
+                                <Link to="/my-requests" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">{t('nav.myRequests')}</Link>
                                 {user.is_admin && (
-                                    <Link to="/admin/requests" className="text-sm font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">Admin</Link>
+                                    <Link to="/admin/requests" className="text-sm font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">{t('nav.admin')}</Link>
                                 )}
                                 <span className="text-sm text-slate-700 whitespace-nowrap">{user.name}</span>
-                                <Button size="sm" onClick={onLogout} className="whitespace-nowrap shrink-0">Log out</Button>
+                                <Button size="sm" onClick={onLogout} className="whitespace-nowrap shrink-0">{t('nav.logOut')}</Button>
                             </div>
                             ) : (
                             <div className="hidden lg:flex items-center gap-2 xl:gap-3">
-                                <Link to="/login" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">Log in</Link>
-                                <Link to="/signup" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">Sign up</Link>
+                                <Link to="/login" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">{t('nav.logIn')}</Link>
+                                <Link to="/signup" className="text-sm text-slate-600 hover:text-primary whitespace-nowrap">{t('nav.signUp')}</Link>
                             </div>
                             )}                            
                             <button onClick={() => i18n.changeLanguage(isArabic ? 'en' : 'ar')} lang={isArabic ? 'en' : 'ar'}
@@ -101,19 +101,19 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
                                         className="py-3 text-slate-700 hover:text-primary">{t(link.labelKey)}</a>
                                 ))}
                                 <Link to="/store" onClick={() => setIsMenuOpen(false)} className="py-3 font-semibold text-primary hover:underline">
-                                    Store
+                                    {t('nav.store')}
                                 </Link>
                                 <Link to="/cart" onClick={() => setIsMenuOpen(false)} className="py-3 text-slate-700 hover:text-primary">
-                                    Cart ({cartCount})
+                                    {t('store.cart', { count: cartCount })}
                                 </Link>
                                 {user ? (
                                 <div className="flex flex-col gap-2 py-3 border-t border-slate-100 mt-1">
                                     <Link to="/my-requests" onClick={() => setIsMenuOpen(false)} className="py-2 text-slate-700 hover:text-primary">
-                                    My Requests
+                                    {t('nav.myRequests')}
                                     </Link>
                                     {user.is_admin && (
                                     <Link to="/admin/requests" onClick={() => setIsMenuOpen(false)} className="py-2 font-semibold text-primary hover:underline">
-                                    Admin
+                                    {t('nav.admin')}
                                     </Link>
                                     )}
                                     <span className="text-sm text-slate-700">{user.name}</span>
@@ -123,16 +123,16 @@ export const Navbar = ({ user , onLogout, cartCount }: NavbarProps) => {
                                         onLogout();
                                     }}
                                     >
-                                    Log out
+                                    {t('nav.logOut')}
                                     </Button>
                                 </div>
                                 ) : (
                                 <div className="flex flex-col gap-1 border-t border-slate-100 mt-1 pt-1">
                                     <Link to="/login" onClick={() => setIsMenuOpen(false)} className="py-3 text-slate-700 hover:text-primary">
-                                    Log in
+                                    {t('nav.logIn')}
                                     </Link>
                                     <Link to="/signup" onClick={() => setIsMenuOpen(false)} className="py-3 text-slate-700 hover:text-primary">
-                                    Sign up
+                                    {t('nav.signUp')}
                                     </Link>
                                 </div>
                                 )}                                
